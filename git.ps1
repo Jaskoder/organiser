@@ -1,2 +1,0 @@
-# echo "# organiser" >> README.md
-
