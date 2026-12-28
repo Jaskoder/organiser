@@ -7,6 +7,7 @@ is_file = lambda f: os.path.isfile(f)
 list_dir = lambda f_path: os.listdir(f_path)
 join = os.path.join
 path = lambda p: Path(p)
+exists = os.path.exists
 
 
 def make_dir_if_not_exists(dir):
