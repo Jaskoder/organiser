@@ -1,10 +1,9 @@
 from mimes import resolve_mime_type, resolve_mime_type_folder
-from files import cwd, extension, list_dir, is_file, join, move, path, exists
+from files import cwd, extension, list_dir, is_file, join, move, path, fullpath
 from history import history_manager
 from colors import Colors
-from utils import generate_uuid4
-
-import argparse
+from utils import generate_uuid4, print_stats
+from args import parser, require_arg
 
 current_file_path = path(__file__).resolve()
 critical_files =  [".env", "desktop.ini"]
@@ -20,6 +19,20 @@ def main(args):
     current_directory_items = list_dir(current_directory)
     excluded_files = args.exclude
     current_history_id = generate_uuid4()
+
+    if args.undo:
+        history_id = args.history_id
+        requested_history = history_manager.history.get_history(
+            history_manager.last_id if history_id == "last" else history_id, update_current=False, default=None
+        )
+
+        if not requested_history:
+            raise Exception(f"Could not resolve history with id {history_id}")
+
+        print(requested_history)
+        return
+
+            
             
     for item in current_directory_items:
         
@@ -46,8 +59,8 @@ def main(args):
 
                     history_manager.history.get_history(current_history_id).append({
                         "type" : operation_result, 
-                        "source" : item, 
-                        "target" : str(target)
+                        "source" : str(fullpath(item)), 
+                        "target" : str(target.resolve())
                     })
 
                     history_manager.commit()
@@ -59,29 +72,11 @@ def main(args):
 
 if __name__ == "__main__":
 
-    parser = argparse.ArgumentParser()
-    scripts_args = ["-exclude","-help", "--verbose"]
-
-    def print_stats():
-        print(f"{Colors.Green} {operation_stats['success']} Files moved successfully")
-        print(f"{Colors.Red} {operation_stats['failed']} Files failed {Colors.Reset}")
-        print(f"{Colors.Blue} {operation_stats['renamed']} Files renamed {Colors.Reset}")
-        print(f" {operation_stats['skipped']} Files skipped")
-
-    def init_args():
-            
-        for arg in scripts_args:
-            if arg == "-exclude":
-                parser.add_argument(arg, default=[], type=lambda arg_str: arg_str.split(","))
-                continue
-            if arg == "--verbose":
-                parser.add_argument(arg, default=False, action='store_true')
-                continue
-            parser.add_argument(arg)
-            
-            
-    init_args()
     args = parser.parse_args()
+
+    if args.undo:
+        require_arg("history_id", args)
+    
     print(history_manager.name)
     main(args)
-    print_stats()
+    print_stats(operation_stats)

@@ -9,10 +9,11 @@ class History:
         self.history_data : dict = data or {}
         self.current = None
 
-    def get_history(self, history_id):
-        self.current = history_id
+    def get_history(self, history_id, update_current=True, default=[]):
+        if update_current:
+            self.current = history_id
         if not self.history_data.get(history_id):
-            self.history_data[history_id] = []
+            self.history_data[history_id] = default
         
         return self.history_data.get(history_id)
 
@@ -44,7 +45,8 @@ class HistoryManager:
 
 
 def configure_history():
-    
+
+    history_file_path.parent.mkdir(exist_ok=True)
     if not exists(history_file_path):
         with open(history_file_path, "w") as file:
             
