@@ -23,9 +23,18 @@ def move(src : str | Path, dest : str | Path):
     dest_folder.mkdir(parents=True, exist_ok=True)
     target = dest_folder / src_path.name
     counter = 1
+    operation_type = "success"
 
+    if target.exists():
+        operation_type = "renamed"
     while target.exists():
         target = dest_folder / f"{src_path.stem}_({counter}){src_path.suffix}"
         counter += 1
 
-    shutil.move(str(src_path), str(target))
+    try:
+        shutil.move(str(src_path), str(target))
+        # operation_type = "success"
+    except Exception as e:
+        operation_type = "failed"
+
+    return operation_type, target
