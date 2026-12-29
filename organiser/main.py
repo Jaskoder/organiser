@@ -1,6 +1,9 @@
 from mimes import resolve_mime_type, resolve_mime_type_folder
 from files import cwd, extension, list_dir, is_file, join, move, path, exists
+from history import history_manager
 from colors import Colors
+from utils import generate_uuid4
+
 import argparse
 
 current_file_path = path(__file__).resolve()
@@ -16,8 +19,10 @@ def main(args):
     current_directory = cwd()
     current_directory_items = list_dir(current_directory)
     excluded_files = args.exclude
-    
+    current_history_id = generate_uuid4()
+            
     for item in current_directory_items:
+        
         if item in excluded_files or item in critical_files: 
             operation_stats["skipped"] += 1
             if args.verbose:
@@ -38,6 +43,14 @@ def main(args):
 
                     if args.verbose:
                         print(f"{operation_result} : {item} to {target}")
+
+                    history_manager.history.get_history(current_history_id).append({
+                        "type" : operation_result, 
+                        "source" : item, 
+                        "target" : str(target)
+                    })
+
+                    history_manager.commit()
             
             except Exception as e:
                 print(f"{e}")
@@ -69,6 +82,6 @@ if __name__ == "__main__":
             
     init_args()
     args = parser.parse_args()
-    print(args.verbose)
+    print(history_manager.name)
     main(args)
     print_stats()
