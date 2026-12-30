@@ -1,5 +1,5 @@
-from organiser.files import path, exists
-from organiser.utils import generate_uuid4
+from files import path, exists
+from utils import generate_uuid4
 import json
 
 history_file_path = path(__file__).parent / 'logs' / 'history.json'

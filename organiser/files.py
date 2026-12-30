@@ -50,6 +50,6 @@ def restore(source, target):
             # I'll implemented this case later
             # The idea is to skip if it's the same file or to create a new unique file to host the target
             return
-        path(source).mkdir(exist_ok=True)
+        path(source).parent.mkdir(parents=True, exist_ok=True)
         shutil.move(target, source)
     

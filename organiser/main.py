@@ -54,7 +54,7 @@ def main(args):
             if is_file(directory_item):
 
                 should_skip_item = should_skip(directory_item)
-                item_extension = extension(directory_item)
+                item_extension = extension(directory_item).lower()
                 item_mime_type = resolve_mime_type(directory_item)
                 item_mime_type_folder = resolve_mime_type_folder(item_mime_type)
                 item_full_folder_path = join(item_mime_type_folder, item_extension)
@@ -86,7 +86,7 @@ def main(args):
     else:
         handle_move()
 
-    if __name__ == "__main__":
-        args = parser.parse_args()
-        main(args)
-        print_stats(operation_stats)
+if __name__ == "__main__":
+    args = parser.parse_args()
+    main(args)
+    print_stats(operation_stats)
