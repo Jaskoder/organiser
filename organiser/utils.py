@@ -1,7 +1,14 @@
 import uuid
-from colors import Colors
+from organiser.colors import Colors
 
 generate_uuid4 = lambda:str(uuid.uuid4())
+
+operation_stats = {
+    "success" : 0,
+    "failed"  : 0,
+    "renamed" : 0,
+    "skipped" : 0
+}
 
 def print_stats(operation_stats):
     print(f"{Colors.Green} {operation_stats['success']} Files moved successfully")

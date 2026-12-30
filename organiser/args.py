@@ -29,7 +29,7 @@ def init_args():
             case "-undo":
                 parser.add_argument(name, action='store_true')
             case "-history-id":
-                parser.add_argument(name, default=None)
+                parser.add_argument(name, default="last")
             case _:
                 parser.add_argument(name, default=default_value)
 

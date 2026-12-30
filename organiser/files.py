@@ -39,3 +39,17 @@ def move(src : str | Path, dest : str | Path):
         operation_type = "failed"
 
     return operation_type, target
+
+def restore(source, target):
+    source_exist = exists(source)
+    target_exist = exists(target)
+
+    if target_exist:
+        if source_exist:
+            is_same_file = os.path.samefile(target, source)
+            # I'll implemented this case later
+            # The idea is to skip if it's the same file or to create a new unique file to host the target
+            return
+        path(source).mkdir(exist_ok=True)
+        shutil.move(target, source)
+    

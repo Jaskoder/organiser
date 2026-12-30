@@ -1,4 +1,4 @@
-from args import parser, require_arg
+from organiser.args import parser, require_arg
 
 if __name__ == "__main__":
     args = parser.parse_args()
