@@ -1,21 +1,21 @@
 from args import parser, require_arg
 from mimes import resolve_mime_type, resolve_mime_type_folder
-from files import move, make_dir_if_not_exists, extension, path, fullpath, list_dir, is_file, cwd, join
+from files import futils
 from history import history_manager
-from colors import Colors
 from utils import print_stats, generate_uuid4, operation_stats
 
 def main(args):
     
     critical_system_files = [".env", "desktop.ini"]
-    current_file_path = path(__file__).resolve()
+    current_file_path = futils.path(__file__).resolve() #path(__file__).resolve()
     exculded_items = args.exclude
-    current_directory = cwd()
+    current_directory = futils.cwd()
 
     def should_skip(item : str):
+
         is_hidden = item.startswith(".")
         is_critical_system_file = item in critical_system_files
-        is_current_file = path(item).resolve() == current_file_path
+        is_current_file = futils.path(item).resolve() == current_file_path
         is_excluded = item in exculded_items
 
         return any([
@@ -47,17 +47,17 @@ def main(args):
                 pass
 
     def handle_move():
-        current_directory_items = list_dir(current_directory)
+        current_directory_items = futils.list_dir(current_directory)
         current_history_id = generate_uuid4()
 
         for directory_item in current_directory_items:
-            if is_file(directory_item):
+            if futils.is_file(directory_item):
 
                 should_skip_item = should_skip(directory_item)
-                item_extension = extension(directory_item).lower()
+                item_extension = futils.extension(directory_item).lower()
                 item_mime_type = resolve_mime_type(directory_item)
                 item_mime_type_folder = resolve_mime_type_folder(item_mime_type)
-                item_full_folder_path = join(item_mime_type_folder, item_extension)
+                item_full_folder_path = futils.join(item_mime_type_folder, item_extension)
 
                 if should_skip_item:
                     if args.verbose:
@@ -65,13 +65,13 @@ def main(args):
                     continue
 
                 try:
-                    operation_result, target = move(directory_item, item_full_folder_path)
+                    operation_result, target = futils.move(directory_item, item_full_folder_path)
                     operation_stats[operation_result] += 1
 
                     history_manager.history.get_history(current_history_id, default=[]).append({
                         "type" : operation_result,
-                        "source" : str(fullpath(directory_item)),
-                        "target" : str(fullpath(target))
+                        "source" : str(futils.fullpath(directory_item)),
+                        "target" : str(futils.fullpath(target))
                     })
 
                     history_manager.commit()

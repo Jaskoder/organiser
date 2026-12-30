@@ -1,5 +1,5 @@
 import uuid
-from organiser.colors import Colors
+from colors import Colors
 
 generate_uuid4 = lambda:str(uuid.uuid4())
 

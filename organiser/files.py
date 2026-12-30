@@ -2,13 +2,28 @@ import os
 import shutil
 from pathlib import Path
 
-cwd = lambda: os.getcwd()
-is_file = lambda f: os.path.isfile(f)
-list_dir = lambda f_path: os.listdir(f_path)
-join = os.path.join
-path = lambda p: Path(p)
-fullpath = lambda p:Path(p).resolve()
-exists = os.path.exists
+class FUtils:
+    def __init__(self):
+        self.join = os.join
+        self.exists = os.path.exists
+        self.cwd = lambda: os.getcwd()
+        self.is_file = lambda p: os.path.isfile(p)
+        self.list_dir = lambda p:os.listdir(p)
+        self.path = lambda p:Path(p)
+        self.fullpath = lambda p:self.path(p).resolve()
+        self.extension = lambda p:self.path(p).suffix[1:]
+        self.move = move
+        self.restore = restore
+    
+    
+
+# cwd = lambda: os.getcwd()
+# is_file = lambda f: os.path.isfile(f)
+# list_dir = lambda f_path: os.listdir(f_path)
+# join = os.path.join
+# path = lambda p: Path(p)
+# fullpath = lambda p:Path(p).resolve()
+# exists = os.path.exists
 
 
 def make_dir_if_not_exists(dir):
@@ -41,8 +56,8 @@ def move(src : str | Path, dest : str | Path):
     return operation_type, target
 
 def restore(source, target):
-    source_exist = exists(source)
-    target_exist = exists(target)
+    source_exist = futils.exists(source)
+    target_exist = futils.exists(target)
 
     if target_exist:
         if source_exist:
@@ -50,6 +65,7 @@ def restore(source, target):
             # I'll implemented this case later
             # The idea is to skip if it's the same file or to create a new unique file to host the target
             return
-        path(source).parent.mkdir(parents=True, exist_ok=True)
+        futils.path(source).parent.mkdir(parents=True, exist_ok=True)
         shutil.move(target, source)
-    
+
+futils = FUtils()
